@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { ProcessStage } from '../types';
-import { ProcessSculptureCanvas } from './ProcessSculptureCanvas';
+import { DraftingTableCanvas } from './DraftingTableCanvas';
 
 interface ProcessInteractiveProps {
   stages: ProcessStage[];
@@ -70,7 +70,7 @@ export const ProcessInteractive: React.FC<ProcessInteractiveProps> = ({
 
       {/* Asymmetric Open Editorial Stage View + Scroll-Driven 3D Architectural Canvas */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        {/* Interactive Morphing Architectural Canvas */}
+        {/* Frameless 3D Architectural Drafting Table & Stage-Building Prototype */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -78,15 +78,15 @@ export const ProcessInteractive: React.FC<ProcessInteractiveProps> = ({
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className="lg:col-span-5 order-2 lg:order-1"
         >
-          <div className="aspect-[4/3.4] w-full bg-white/85 rounded-3xl hairline-all overflow-hidden">
-            <ProcessSculptureCanvas
+          <div className="aspect-[4/3.4] w-full">
+            <DraftingTableCanvas
               stageIndex={activeIndex}
               scrollProgressRef={scrollProgressRef}
             />
           </div>
-          <div className="mt-3 flex items-center justify-between px-1 text-[12px] text-[#534D5B]/50">
+          <div className="mt-3 pt-3 hairline-t flex items-center justify-between text-[12px] text-[#534D5B]/55">
             <span className="font-tech font-semibold tracking-[0.1em]">
-              0{activeIndex + 1} / 0{stages.length} · 3D STAGE
+              0{activeIndex + 1} / 0{stages.length} · 3D DRAFTING STAGE
             </span>
             <button
               type="button"

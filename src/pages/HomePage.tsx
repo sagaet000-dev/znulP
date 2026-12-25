@@ -5,9 +5,9 @@ import { SiteContent } from '../data/content';
 import { Language, PageId, ScopePreset } from '../types';
 import { ProcessInteractive } from '../components/ProcessInteractive';
 import { ServiceAccordion } from '../components/ServiceAccordion';
-import { SculptureMode, TactilePebbleCanvas } from '../components/TactilePebbleCanvas';
-import { ScrollCapabilityCanvas } from '../components/ScrollCapabilityCanvas';
-import { ScrollTopologyCanvas, TopologyMode } from '../components/ScrollTopologyCanvas';
+import { StudioWorkstationCanvas, WorkstationFocus } from '../components/StudioWorkstationCanvas';
+import { ServerClusterCanvas } from '../components/ServerClusterCanvas';
+import { StudioConsoleCanvas, TopologyMode } from '../components/StudioConsoleCanvas';
 import { DomainScenariosSection } from '../components/DomainScenariosSection';
 import { ArchitectureBlueprintLab } from '../components/ArchitectureBlueprintLab';
 import { ProjectRhythmSimulator } from '../components/ProjectRhythmSimulator';
@@ -24,7 +24,7 @@ interface HomePageProps {
   onOpenArticle: (articleId: string) => void;
 }
 
-const STRIP_MODES: SculptureMode[] = ['equilibrium', 'emblem', 'orbit'];
+const STRIP_MODES: WorkstationFocus[] = ['bespoke', 'saas', 'design'];
 
 const TOPO_BUTTONS: { id: TopologyMode; tr: string; en: string }[] = [
   { id: 'modularity', tr: 'Modülerlik', en: 'Modularity' },
@@ -40,7 +40,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onStartWithPreset,
   onOpenArticle,
 }) => {
-  const [heroMode, setHeroMode] = useState<SculptureMode>('equilibrium');
+  const [heroMode, setHeroMode] = useState<WorkstationFocus>('bespoke');
   const [activeServiceId, setActiveServiceId] = useState<string>('bespoke');
   const [capPulseNonce, setCapPulseNonce] = useState<number>(0);
   const [topologyMode, setTopologyMode] = useState<TopologyMode>('modularity');
@@ -152,18 +152,18 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
             </motion.div>
 
-            {/* Right Frameless Open Studio Interactive 3D Ceramic Sculpture */}
+            {/* Right Frameless 3D Plunz Labs Craftsman Workstation resting seamlessly on the white page */}
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-6"
             >
-              <div className="w-full h-[400px] sm:h-[480px] lg:h-[520px]">
-                <TactilePebbleCanvas
+              <div className="w-full h-[390px] sm:h-[470px] lg:h-[520px]">
+                <StudioWorkstationCanvas
                   language={language}
-                  externalMode={heroMode}
-                  onModeChange={setHeroMode}
+                  focusMode={heroMode}
+                  onFocusModeChange={setHeroMode}
                   scrollProgressRef={heroScrollValueRef}
                 />
               </div>
@@ -171,12 +171,12 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
 
-        {/* Bold Editorial #FFEA8A Architectural Strip — Click any pillar to morph the 3D Hero */}
+        {/* Bold Editorial #FFEA8A Architectural Strip — Click any pillar to switch the 3D Workstation display & hardware */}
         <div className="bg-[#FFEA8A]">
           <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-10 sm:py-12">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x divide-[#534D5B]/15">
               {content.hero.yellowStripItems.map((item, idx) => {
-                const linkedMode = STRIP_MODES[idx] ?? 'equilibrium';
+                const linkedMode = STRIP_MODES[idx] ?? 'bespoke';
                 const isSelected = heroMode === linkedMode;
                 return (
                   <button
@@ -240,51 +240,50 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <ScrollReveal className="lg:col-span-5 lg:sticky lg:top-28">
-              <div className="rounded-3xl bg-[#F4F3EF]/80 hairline-all overflow-hidden">
-                <div className="aspect-[4/3.6] w-full">
-                  <ScrollCapabilityCanvas
-                    activeServiceId={activeServiceId}
-                    scrollProgressRef={servicesScrollValueRef}
-                    pulseNonce={capPulseNonce}
-                  />
+              {/* Frameless 3D Compute Tower & Reference Display resting directly on the white page */}
+              <div className="aspect-[4/3.6] w-full">
+                <ServerClusterCanvas
+                  activeServiceId={activeServiceId}
+                  scrollProgressRef={servicesScrollValueRef}
+                  pulseNonce={capPulseNonce}
+                />
+              </div>
+              <div className="pt-4 hairline-t flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-tech text-[11px] font-bold tracking-[0.14em] text-[#534D5B]/50">
+                    {activeService.techLabel}
+                  </div>
+                  <div className="font-display text-[15px] font-semibold text-[#534D5B] truncate">
+                    {activeService.title}
+                  </div>
                 </div>
-                <div className="px-5 py-4 bg-white/85 hairline-t flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="font-tech text-[11px] font-bold tracking-[0.14em] text-[#534D5B]/50">
-                      {activeService.techLabel}
-                    </div>
-                    <div className="font-display text-[15px] font-semibold text-[#534D5B] truncate">
-                      {activeService.title}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    {content.services.map((srv, i) => {
-                      const active = srv.id === activeServiceId;
-                      return (
-                        <button
-                          key={srv.id}
-                          type="button"
-                          onClick={() => {
-                            setActiveServiceId(srv.id);
-                            setCapPulseNonce((n) => n + 1);
-                          }}
-                          className={`px-2.5 py-1 rounded-lg font-tech text-[11px] font-bold tracking-[0.1em] transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-[#FFEA8A] text-[#534D5B]'
-                              : 'text-[#534D5B]/50 hover:bg-[#F4F3EF] hover:text-[#534D5B]'
-                          }`}
-                        >
-                          0{i + 1}
-                        </button>
-                      );
-                    })}
-                  </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  {content.services.map((srv, i) => {
+                    const active = srv.id === activeServiceId;
+                    return (
+                      <button
+                        key={srv.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveServiceId(srv.id);
+                          setCapPulseNonce((n) => n + 1);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg font-tech text-[11px] font-bold tracking-[0.1em] transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#FFEA8A] text-[#534D5B]'
+                            : 'text-[#534D5B]/50 hover:bg-[#F4F3EF] hover:text-[#534D5B]'
+                        }`}
+                      >
+                        0{i + 1}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-              <p className="mt-3 px-1 text-[12px] text-[#534D5B]/45">
+              <p className="mt-2.5 text-[12px] text-[#534D5B]/45">
                 {language === 'tr'
-                  ? 'Kaydırdıkça 3B mimari birleşir · Sürükleyin veya tıklayın'
-                  : 'Assembles smoothly as you scroll · Drag or click to pulse'}
+                  ? 'Hizmet seçtikçe modüler sunucu kızakları ve referans ekranı harekete geçer'
+                  : 'Select a capability to slide out the matching compute blade or swing the UI display'}
               </p>
             </ScrollReveal>
 
@@ -442,8 +441,8 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h2>
               <p className="text-[15px] sm:text-[16px] leading-[1.7] text-[#534D5B]/75">
                 {language === 'tr'
-                  ? '25 parçalı seramik matrisin üzerinde gezinin veya tıklayarak dalga gönderin. Aşağıdaki modlar farklı sistem yüklerindeki mimari dengemizi görselleştirir.'
-                  : 'Glide your pointer across the 25 ceramic columns or click to send ripples. Switch modes below to see how our architectures respond.'}
+                  ? 'Stüdyo kontrol konsolunun modlarını değiştirin; motorlu sürgülerin, pirinç düğmelerin ve canlı OLED telemetri ekranının anlık tepkisini 3B inceleyin.'
+                  : 'Switch modes on our studio hardware deck to watch motorized faders, brass encoders, and the live OLED telemetry screen respond in 3D.'}
               </p>
 
               <div className="flex flex-wrap gap-2">
@@ -467,9 +466,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
             </ScrollReveal>
 
+            {/* Frameless 3D Studio Hardware Control Console resting seamlessly on the warm stone page */}
             <ScrollReveal delay={0.08} className="lg:col-span-7">
-              <div className="aspect-[4/2.9] w-full rounded-3xl bg-white hairline-all overflow-hidden">
-                <ScrollTopologyCanvas
+              <div className="aspect-[4/2.9] w-full">
+                <StudioConsoleCanvas
                   mode={topologyMode}
                   scrollProgressRef={topologyScrollValueRef}
                 />

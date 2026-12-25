@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll } from 'framer-motion';
 import { ArrowRight, FlaskConical } from 'lucide-react';
 import { Language, PageId, ScopePreset } from '../types';
-import { ScrollTopologyCanvas, TopologyMode } from '../components/ScrollTopologyCanvas';
+import { StudioConsoleCanvas, TopologyMode } from '../components/StudioConsoleCanvas';
 import { ArchitectureBlueprintLab } from '../components/ArchitectureBlueprintLab';
 import { DesignCraftShowcase } from '../components/DesignCraftShowcase';
 import { ProjectRhythmSimulator } from '../components/ProjectRhythmSimulator';
@@ -144,17 +144,17 @@ export const LabsPage: React.FC<LabsPageProps> = ({
           <div className="lg:col-span-5 space-y-6">
             <ScrollReveal>
               <div className="font-tech text-[12px] font-bold tracking-[0.14em] text-[#534D5B]/50">
-                01 / 3D TOPOLOGY MATRIX
+                01 / 3D STUDIO HARDWARE DECK
               </div>
               <h2 className="mt-3 font-display text-[28px] sm:text-[36px] font-semibold text-[#534D5B] leading-[1.12] tracking-[-0.03em]">
                 {language === 'tr'
-                  ? 'Sistem yükünü 3 boyutlu seramik matriste hissedin.'
-                  : 'Feel system architecture as a tactile 3D ceramic lattice.'}
+                  ? 'Sistem yükünü 3B donanım kontrol konsolunda yönetin.'
+                  : 'Control system load on our tactile 3D studio hardware deck.'}
               </h2>
               <p className="mt-3.5 text-[15px] leading-[1.7] text-[#534D5B]/75">
                 {language === 'tr'
-                  ? 'İmlecinizi 25 seramik sütun üzerinde gezdirin, tıklayarak dalga oluşturun veya aşağıdaki 4 mimari çalışma modunu değiştirin.'
-                  : 'Sweep your cursor across the 25 ceramic columns, click to send ripples, or switch between 4 live architectural topologies.'}
+                  ? 'Aşağıdaki 4 çalışma modunu değiştirerek motorlu sürgülerin, pirinç düğmelerin, dokunsal tuşların ve canlı OLED ekranın tepkisini izleyin.'
+                  : 'Switch between 4 architectural modes to drive the motorized faders, brass rotary encoders, tactile keys, and live OLED screen.'}
               </p>
             </ScrollReveal>
 
@@ -186,8 +186,8 @@ export const LabsPage: React.FC<LabsPageProps> = ({
           </div>
 
           <ScrollReveal delay={0.08} className="lg:col-span-7">
-            <div className="aspect-[4/3.1] w-full rounded-3xl bg-white hairline-all overflow-hidden">
-              <ScrollTopologyCanvas mode={topologyMode} scrollProgressRef={topoScrollRef} />
+            <div className="aspect-[4/3.1] w-full">
+              <StudioConsoleCanvas mode={topologyMode} scrollProgressRef={topoScrollRef} />
             </div>
           </ScrollReveal>
         </div>

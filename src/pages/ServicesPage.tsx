@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { SiteContent } from '../data/content';
 import { Language, PageId, ScopePreset } from '../types';
 import { ServiceAccordion } from '../components/ServiceAccordion';
-import { ScrollCapabilityCanvas } from '../components/ScrollCapabilityCanvas';
+import { ServerClusterCanvas } from '../components/ServerClusterCanvas';
 import { DomainScenariosSection } from '../components/DomainScenariosSection';
 import { TechStackExplorer } from '../components/TechStackExplorer';
 import { ScrollReveal } from '../components/ScrollReveal';
@@ -66,8 +66,8 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
       <section ref={sectionRef} className="py-16 sm:py-24">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div className="lg:col-span-4 lg:sticky lg:top-28">
-            <div className="aspect-[4/3.8] rounded-3xl bg-[#F4F3EF]/80 hairline-all overflow-hidden">
-              <ScrollCapabilityCanvas
+            <div className="aspect-[4/3.8] w-full">
+              <ServerClusterCanvas
                 activeServiceId={activeServiceId}
                 scrollProgressRef={scrollValRef}
                 pulseNonce={pulseNonce}
