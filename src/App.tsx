@@ -8,6 +8,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { Toast } from './components/Toast';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ScrollProgressBar } from './components/ScrollReveal';
+import { StudioIntroExperience } from './components/StudioIntroExperience';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { ProcessPage } from './pages/ProcessPage';
@@ -33,10 +34,21 @@ function getInitialPage(): PageId {
   return VALID_PAGES.includes(hash) ? hash : 'home';
 }
 
+const INTRO_STORAGE_KEY = 'plunz_intro_seen_v1';
+
+function shouldShowIntroInitially(): boolean {
+  try {
+    return window.localStorage.getItem(INTRO_STORAGE_KEY) !== '1';
+  } catch {
+    return true;
+  }
+}
+
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageId>(getInitialPage);
   const [language, setLanguage] = useState<Language>('tr');
   const [commandOpen, setCommandOpen] = useState(false);
+  const [introOpen, setIntroOpen] = useState<boolean>(shouldShowIntroInitially);
   const [scopePreset, setScopePreset] = useState<ScopePreset | null>(null);
   const [activeArticleId, setActiveArticleId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -125,6 +137,20 @@ export default function App() {
     setScopePreset(null);
   }, []);
 
+  const handleCompleteIntro = useCallback(() => {
+    try {
+      window.localStorage.setItem(INTRO_STORAGE_KEY, '1');
+    } catch {
+      // Ignore storage restrictions
+    }
+    setIntroOpen(false);
+  }, []);
+
+  const handleIntroStartProject = useCallback(() => {
+    handleCompleteIntro();
+    navigate('scope');
+  }, [handleCompleteIntro, navigate]);
+
   return (
     <ErrorBoundary>
       <div className="min-h-screen flex flex-col bg-white text-[#534D5B]">
@@ -155,6 +181,8 @@ export default function App() {
                   onNavigate={navigate}
                   onStartWithPreset={handleStartWithPreset}
                   onOpenArticle={handleOpenArticle}
+                  onOpenIntro={() => setIntroOpen(true)}
+                  introOpen={introOpen}
                 />
               )}
               {currentPage === 'services' && (
@@ -220,6 +248,14 @@ export default function App() {
           onNavigate={navigate}
           onOpenArticle={handleOpenArticle}
           onToggleLanguage={handleToggleLanguage}
+        />
+
+        <StudioIntroExperience
+          open={introOpen}
+          language={language}
+          onToggleLanguage={handleToggleLanguage}
+          onComplete={handleCompleteIntro}
+          onStartProject={handleIntroStartProject}
         />
 
         <Toast toast={toast} onDismiss={() => setToast(null)} />

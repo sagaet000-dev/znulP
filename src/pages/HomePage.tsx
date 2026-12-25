@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
 import { SiteContent } from '../data/content';
 import { Language, PageId, ScopePreset } from '../types';
 import { ProcessInteractive } from '../components/ProcessInteractive';
@@ -22,6 +22,8 @@ interface HomePageProps {
   onNavigate: (page: PageId) => void;
   onStartWithPreset: (preset: ScopePreset) => void;
   onOpenArticle: (articleId: string) => void;
+  onOpenIntro?: () => void;
+  introOpen?: boolean;
 }
 
 const STRIP_MODES: WorkstationFocus[] = ['bespoke', 'saas', 'design'];
@@ -39,6 +41,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigate,
   onStartWithPreset,
   onOpenArticle,
+  onOpenIntro,
+  introOpen = false,
 }) => {
   const [heroMode, setHeroMode] = useState<WorkstationFocus>('bespoke');
   const [activeServiceId, setActiveServiceId] = useState<string>('bespoke');
@@ -106,30 +110,47 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div>
-      {/* 00. EDITORIAL HERO — Open White Studio Stage + Scroll-Choreographed 3D + Interactive #FFEA8A Horizon */}
+      {/* 00. EDITORIAL HERO — Instant Above-the-Fold Studio Summary + Frameless 3D Workstation + Interactive #FFEA8A Horizon */}
       <section ref={heroSectionRef} className="relative overflow-hidden bg-white">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 pt-10 sm:pt-16 pb-12 sm:pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 pt-8 sm:pt-12 pb-10 sm:pb-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
             <motion.div
               style={{ y: heroCopyY, opacity: heroCopyOpacity }}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-6 space-y-7"
+              className="lg:col-span-6 space-y-6"
             >
-              <div className="font-tech text-[13px] font-semibold tracking-[0.14em] text-[#534D5B]/55">
+              <div className="font-tech text-[12.5px] font-bold tracking-[0.14em] text-[#534D5B]/60">
                 {content.hero.kicker}
               </div>
 
-              <h1 className="font-display font-semibold text-[#534D5B] text-[clamp(2.5rem,4.9vw,4.35rem)] leading-[1.04] tracking-[-0.038em] max-w-[14ch]">
+              <h1 className="font-display font-semibold text-[#534D5B] text-[clamp(2.35rem,4.5vw,3.9rem)] leading-[1.05] tracking-[-0.036em] max-w-[15ch] [text-wrap:balance]">
                 {content.hero.headline}
               </h1>
 
-              <p className="text-[17px] sm:text-[19px] leading-[1.62] text-[#534D5B]/70 max-w-[44ch]">
+              <p className="text-[16px] sm:text-[18px] leading-[1.62] text-[#534D5B]/75 max-w-[50ch]">
                 {content.hero.subtitle}
               </p>
 
-              <div className="pt-2 flex flex-wrap items-center gap-4">
+              {/* At-a-glance 3-row plain-language studio summary so visitors understand immediately */}
+              <div className="pt-1 divide-y divide-[#534D5B]/10 hairline-t hairline-b">
+                {content.hero.summaryItems.map((row) => (
+                  <div
+                    key={row.label}
+                    className="py-3 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-3 items-baseline"
+                  >
+                    <span className="sm:col-span-4 font-display text-[13.5px] font-semibold text-[#534D5B]">
+                      {row.label}
+                    </span>
+                    <span className="sm:col-span-8 text-[13.5px] leading-[1.55] text-[#534D5B]/72">
+                      {row.text}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-1 flex flex-wrap items-center gap-3 sm:gap-4">
                 <motion.button
                   type="button"
                   whileHover={{ scale: 1.02 }}
@@ -143,12 +164,23 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => onNavigate('labs')}
-                  className="inline-flex items-center gap-2 px-4 py-3.5 text-[#534D5B]/80 hover:text-[#534D5B] text-[15px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                  onClick={() => onNavigate('process')}
+                  className="inline-flex items-center gap-1.5 px-4 py-3.5 text-[#534D5B]/80 hover:text-[#534D5B] text-[14.5px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>{language === 'tr' ? 'Laboratuvarı keşfet' : 'Explore Studio Labs'}</span>
+                  <span>{content.hero.secondaryCta}</span>
                   <ArrowUpRight className="w-4 h-4 stroke-[1.6]" />
                 </button>
+
+                {onOpenIntro && (
+                  <button
+                    type="button"
+                    onClick={onOpenIntro}
+                    className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F4F3EF] hover:bg-[#FFEA8A]/70 text-[#534D5B] text-[13.5px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current stroke-[1.6]" />
+                    <span>{content.hero.replayIntroLabel}</span>
+                  </button>
+                )}
               </div>
             </motion.div>
 
@@ -159,12 +191,13 @@ export const HomePage: React.FC<HomePageProps> = ({
               transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-6"
             >
-              <div className="w-full h-[390px] sm:h-[470px] lg:h-[520px]">
+              <div className="w-full h-[380px] sm:h-[470px] lg:h-[530px]">
                 <StudioWorkstationCanvas
                   language={language}
                   focusMode={heroMode}
                   onFocusModeChange={setHeroMode}
                   scrollProgressRef={heroScrollValueRef}
+                  paused={introOpen}
                 />
               </div>
             </motion.div>
@@ -173,7 +206,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* Bold Editorial #FFEA8A Architectural Strip — Click any pillar to switch the 3D Workstation display & hardware */}
         <div className="bg-[#FFEA8A]">
-          <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-10 sm:py-12">
+          <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-9 sm:py-11">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x divide-[#534D5B]/15">
               {content.hero.yellowStripItems.map((item, idx) => {
                 const linkedMode = STRIP_MODES[idx] ?? 'bespoke';
@@ -183,24 +216,27 @@ export const HomePage: React.FC<HomePageProps> = ({
                     key={item.index}
                     type="button"
                     onClick={() => setHeroMode(linkedMode)}
-                    className={`group text-left space-y-2.5 py-2 transition-opacity cursor-pointer ${
+                    className={`group text-left space-y-2 py-2 transition-opacity cursor-pointer ${
                       idx === 0 ? 'md:pr-10' : idx === 2 ? 'md:pl-10' : 'md:px-10'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-tech text-[12px] font-bold tracking-[0.14em] text-[#534D5B]/70">
+                      <span className="font-tech text-[12px] font-bold tracking-[0.14em] text-[#534D5B]/75">
                         {item.index} / {item.label}
                       </span>
                       <span
-                        className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                          isSelected
-                            ? 'bg-[#534D5B] scale-100'
-                            : 'bg-[#534D5B]/20 scale-75 group-hover:bg-[#534D5B]/50'
+                        className={`font-tech text-[11px] font-bold tracking-[0.1em] transition-opacity ${
+                          isSelected ? 'text-[#534D5B] opacity-100' : 'text-[#534D5B]/40 opacity-0 group-hover:opacity-100'
                         }`}
-                      />
+                      >
+                        {language === 'tr' ? '3B AKTİF' : '3D ACTIVE'}
+                      </span>
                     </div>
-                    <p className="font-display text-[16px] sm:text-[17px] font-medium leading-[1.45] text-[#534D5B] group-hover:translate-x-0.5 transition-transform">
+                    <p className="font-display text-[15.5px] sm:text-[16.5px] font-semibold leading-[1.42] text-[#534D5B] group-hover:translate-x-0.5 transition-transform">
                       {item.value}
+                    </p>
+                    <p className="text-[13px] leading-[1.45] text-[#534D5B]/72">
+                      {item.example}
                     </p>
                   </button>
                 );

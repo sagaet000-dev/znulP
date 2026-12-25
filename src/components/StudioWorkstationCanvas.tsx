@@ -19,6 +19,7 @@ interface StudioWorkstationCanvasProps {
   focusMode: WorkstationFocus;
   onFocusModeChange?: (mode: WorkstationFocus) => void;
   scrollProgressRef?: React.RefObject<number>;
+  paused?: boolean;
 }
 
 interface ExplodablePart {
@@ -37,6 +38,7 @@ export const StudioWorkstationCanvas: React.FC<StudioWorkstationCanvasProps> = (
   focusMode,
   onFocusModeChange,
   scrollProgressRef,
+  paused = false,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [exploded, setExploded] = useState(false);
@@ -47,10 +49,15 @@ export const StudioWorkstationCanvas: React.FC<StudioWorkstationCanvasProps> = (
   const langRef = useRef<Language>(language);
   const explodedRef = useRef<boolean>(false);
   const macroRef = useRef<boolean>(false);
+  const pausedRef = useRef<boolean>(paused);
   const scrollRef = useRef<React.RefObject<number> | undefined>(scrollProgressRef);
   const onFocusChangeRef = useRef(onFocusModeChange);
   const redrawScreenRef = useRef<(() => void) | null>(null);
   const keyPulseRef = useRef<number>(0);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
 
   useEffect(() => {
     focusRef.current = focusMode;
@@ -781,7 +788,7 @@ export const StudioWorkstationCanvas: React.FC<StudioWorkstationCanvasProps> = (
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = profile.prefersReducedMotion ? 0 : clock.getElapsedTime();
 
-      if (isVisible && !contextLost) {
+      if (isVisible && !contextLost && !pausedRef.current) {
         // Focus-driven framing azimuth & hardware response
         const focusAzOffset =
           focusRef.current === 'bespoke' ? 0 : focusRef.current === 'saas' ? 0.34 : -0.34;

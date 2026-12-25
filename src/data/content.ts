@@ -18,13 +18,19 @@ export interface SiteContent {
     subtitle: string;
     primaryCta: string;
     secondaryCta: string;
+    replayIntroLabel: string;
     studioNoteLabel: string;
     studioNoteText: string;
     scrollPrompt: string;
+    summaryItems: {
+      label: string;
+      text: string;
+    }[];
     yellowStripItems: {
       index: string;
       label: string;
       value: string;
+      example: string;
     }[];
   };
   homeSections: {
@@ -275,31 +281,49 @@ export const CONTENT: Record<Language, SiteContent> = {
       menuLabel: 'Menü',
     },
     hero: {
-      kicker: '01 / YAZILIM & TEKNOLOJİ STÜDYOSU',
+      kicker: 'PLUNZ LABS · ÖZEL YAZILIM & SAAS MÜHENDİSLİK STÜDYOSU',
       headline: 'İhtiyacınız olan yazılım, sade ve eksiksiz.',
       subtitle:
-        'Şirketiniz için terzi işi özel yazılımlar ve ölçeklenebilir SaaS sistemleri geliştiriyoruz.',
+        'Plunz Labs, hazır paketlere sığmayan şirketler için sıfırdan özel yazılımlar (ERP, operasyon paneli, B2B portal, web ve mobil) ve ölçeklenebilir SaaS sistemleri geliştirir.',
       primaryCta: 'Projenizi Anlatın',
       secondaryCta: 'Nasıl Çalışıyoruz?',
+      replayIntroLabel: '3B Tanıtımı İzle',
       studioNoteLabel: 'YAKLAŞIM',
       studioNoteText:
         'Hazır paketlere sığmayan iş süreçleri için sıfırdan, tam kod sahipliğiyle mühendislik.',
       scrollPrompt: 'Aşağı kaydır',
+      summaryItems: [
+        {
+          label: 'Ne Yapıyoruz?',
+          text: 'Hazır ürün satmıyoruz; iş akışınıza özel web, mobil, kurumsal yazılım ve SaaS sistemleri kodluyoruz.',
+        },
+        {
+          label: 'Kimler İçin?',
+          text: 'Operasyonunu Excel ve dağınık araçlardan kurtarmak isteyen şirketler ve yeni SaaS girişimleri.',
+        },
+        {
+          label: 'Nasıl Teslim?',
+          text: '4 şeffaf aşama, haftalık çalışan demolar ve proje sonunda %100 size ait kaynak kod.',
+        },
+      ],
       yellowStripItems: [
         {
           index: '01',
           label: 'ÖZEL YAZILIM',
           value: 'İş akışınıza birebir uyumlu kurumsal web, mobil ve operasyon sistemleri',
+          example: 'Örn: Özel ERP, lojistik paneli, B2B sipariş portalı',
         },
         {
           index: '02',
           label: 'SAAS MÜHENDİSLİĞİ',
           value: 'Çok kiracılı bulut mimarileri ve geliştirme aşamasındaki kendi SaaS girişimlerimiz',
+          example: 'Örn: Abonelik tabanlı bulut platformları, dikey SaaS',
         },
         {
           index: '03',
           label: 'SİSTEM & ARAYÜZ',
           value: 'Karmaşık süreçleri sadeleştiren okunaklı arayüzler ve sürdürülebilir mimari',
+          example: 'Örn: Tasarım sistemleri, eski sistem yenileme',
         },
       ],
     },
@@ -1024,31 +1048,49 @@ export const CONTENT: Record<Language, SiteContent> = {
       menuLabel: 'Menu',
     },
     hero: {
-      kicker: '01 / SOFTWARE & TECHNOLOGY STUDIO',
+      kicker: 'PLUNZ LABS · BESPOKE SOFTWARE & SAAS ENGINEERING STUDIO',
       headline: 'The software you need, calm and complete.',
       subtitle:
-        'We engineer bespoke software tailored to your company and build scalable SaaS systems from the ground up.',
+        'Plunz Labs builds bespoke software from scratch (ERP, operations panels, B2B portals, web & mobile apps) and scalable cloud SaaS platforms for companies that outgrow generic tools.',
       primaryCta: 'Describe Your Project',
       secondaryCta: 'How We Work',
+      replayIntroLabel: 'Watch 3D Intro',
       studioNoteLabel: 'APPROACH',
       studioNoteText:
         'Bespoke engineering from scratch with full code ownership for workflows that outgrow off-the-shelf tools.',
       scrollPrompt: 'Scroll down',
+      summaryItems: [
+        {
+          label: 'What We Do',
+          text: 'No off-the-shelf packages—we engineer custom web, mobile, enterprise tools, and cloud SaaS.',
+        },
+        {
+          label: 'Who It Is For',
+          text: 'Teams replacing fragmented spreadsheets and founders launching scalable SaaS products.',
+        },
+        {
+          label: 'How We Deliver',
+          text: '4 transparent stages, weekly live demos, and 100% source code ownership upon handover.',
+        },
+      ],
       yellowStripItems: [
         {
           index: '01',
           label: 'BESPOKE SOFTWARE',
           value: 'Custom web, mobile, and operational systems shaped around your exact workflow',
+          example: 'e.g. Custom ERP, logistics panel, B2B dealer portal',
         },
         {
           index: '02',
           label: 'SAAS ENGINEERING',
           value: 'Multi-tenant cloud architectures alongside our own in-development SaaS ventures',
+          example: 'e.g. Subscription cloud apps, vertical SaaS MVPs',
         },
         {
           index: '03',
           label: 'INTERFACE & SYSTEMS',
           value: 'Readable interfaces and maintainable architecture that simplify complex operations',
+          example: 'e.g. Design systems, legacy software modernization',
         },
       ],
     },
