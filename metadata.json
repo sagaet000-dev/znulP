@@ -1,0 +1,6 @@
+{
+  "name": "Plunz Labs — Özel Yazılım & SaaS Mühendisliği",
+  "description": "Şirketler için sıfırdan terzi işi özel yazılımlar ve ölçeklenebilir SaaS sistemleri geliştiren yazılım ve teknoloji stüdyosu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,253 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidMood(mood) {
+      return mood is string && mood in ['curious', 'happy', 'playful', 'focused', 'sleepy'];
+    }
+
+    // Master Gate: Verify parent mascot profile exists and belongs to the signed-in owner
+    function parentOwnsProfile(userId) {
+      return exists(/databases/$(database)/documents/mascotProfiles/$(userId)) &&
+        get(/databases/$(database)/documents/mascotProfiles/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    // --- Validation Blueprints (Synchronized verbatim with firebase-blueprint.json) ---
+    function isValidMascotProfile(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'nickname',
+          'mood',
+          'bondLevel',
+          'petCount',
+          'interactionCount',
+          'favoriteTopic',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'nickname',
+          'mood',
+          'bondLevel',
+          'petCount',
+          'interactionCount',
+          'favoriteTopic',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.nickname is string &&
+        data.nickname.size() >= 1 &&
+        data.nickname.size() <= 40 &&
+        isValidMood(data.mood) &&
+        data.bondLevel is int &&
+        data.bondLevel >= 1 &&
+        data.bondLevel <= 99 &&
+        data.petCount is int &&
+        data.petCount >= 0 &&
+        data.petCount <= 100000 &&
+        data.interactionCount is int &&
+        data.interactionCount >= 0 &&
+        data.interactionCount <= 100000 &&
+        data.favoriteTopic is string &&
+        data.favoriteTopic.size() >= 1 &&
+        data.favoriteTopic.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMascotMessage(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'sender',
+          'text',
+          'intent',
+          'emotion',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'sender',
+          'text',
+          'intent',
+          'emotion',
+          'createdAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.sender is string &&
+        data.sender in ['user', 'mascot'] &&
+        data.text is string &&
+        data.text.size() >= 1 &&
+        data.text.size() <= 600 &&
+        data.intent is string &&
+        data.intent.size() >= 1 &&
+        data.intent.size() <= 40 &&
+        isValidMood(data.emotion) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidMascotMemory(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'trigger',
+          'reply',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'trigger',
+          'reply',
+          'createdAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.trigger is string &&
+        data.trigger.size() >= 2 &&
+        data.trigger.size() <= 80 &&
+        data.reply is string &&
+        data.reply.size() >= 2 &&
+        data.reply.size() <= 280 &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection: /mascotProfiles/{userId} ---
+    match /mascotProfiles/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        isValidMascotProfile(incoming()) &&
+        incoming().ownerId == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        isValidMascotProfile(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          // Action: Pet or interact with the 3D mascot
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'mood',
+              'bondLevel',
+              'petCount',
+              'interactionCount',
+              'favoriteTopic',
+              'updatedAt'
+            ])
+          ) ||
+          // Action: Update visitor nickname or mood
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'nickname',
+              'mood',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isOwner(userId) && isValidId(userId);
+
+      // --- Subcollection: /mascotProfiles/{userId}/messages/{messageId} ---
+      match /messages/{messageId} {
+        allow get: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(messageId) &&
+          existing().ownerId == request.auth.uid &&
+          parentOwnsProfile(userId);
+
+        allow list: if isOwner(userId) &&
+          existing().ownerId == request.auth.uid &&
+          parentOwnsProfile(userId);
+
+        allow create: if isVerifiedUser() &&
+          isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(messageId) &&
+          isValidMascotMessage(incoming()) &&
+          incoming().ownerId == userId &&
+          incoming().createdAt == request.time &&
+          parentOwnsProfile(userId);
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser() &&
+          isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(messageId) &&
+          existing().ownerId == request.auth.uid &&
+          parentOwnsProfile(userId);
+      }
+
+      // --- Subcollection: /mascotProfiles/{userId}/memories/{memoryId} ---
+      match /memories/{memoryId} {
+        allow get: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(memoryId) &&
+          existing().ownerId == request.auth.uid &&
+          parentOwnsProfile(userId);
+
+        allow list: if isOwner(userId) &&
+          existing().ownerId == request.auth.uid &&
+          parentOwnsProfile(userId);
+
+        allow create: if isVerifiedUser() &&
+          isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(memoryId) &&
+          isValidMascotMemory(incoming()) &&
+          incoming().ownerId == userId &&
+          incoming().createdAt == request.time &&
+          parentOwnsProfile(userId);
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser() &&
+          isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(memoryId) &&
+          existing().ownerId == request.auth.uid &&
+          parentOwnsProfile(userId);
+      }
+    }
+  }
+}

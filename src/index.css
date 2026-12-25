@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-tech: "Rajdhani", "Plus Jakarta Sans", sans-serif;
+
+  --color-sun: #FFEA8A;
+  --color-plum: #534D5B;
+  --color-stone-warm: #F4F3EF;
+  --color-pure: #FFFFFF;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #534D5B;
+    background-color: #FFFFFF;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    color: #534D5B;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  button, a, input, textarea, select {
+    outline-color: #534D5B;
+  }
+
+  :focus-visible {
+    outline: 2px solid #534D5B;
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-tech {
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial hairline divider */
+.hairline-b {
+  border-bottom: 1px solid rgba(83, 77, 91, 0.1);
+}
+
+.hairline-t {
+  border-top: 1px solid rgba(83, 77, 91, 0.1);
+}
+
+.hairline-all {
+  border: 1px solid rgba(83, 77, 91, 0.1);
+}
+
+/* Soft studio surface shadows - single elevation, matte feel */
+.shadow-studio {
+  box-shadow:
+    0 1px 2px rgba(83, 77, 91, 0.04),
+    0 12px 32px -12px rgba(83, 77, 91, 0.08);
+}
+
+.shadow-studio-hover {
+  box-shadow:
+    0 2px 4px rgba(83, 77, 91, 0.05),
+    0 20px 44px -14px rgba(83, 77, 91, 0.12);
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
